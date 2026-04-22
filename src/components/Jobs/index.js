@@ -86,7 +86,7 @@ class Jobs extends Component {
     searchInput: '',
     employmentTypeList: [],
     salaryRange: '',
-    location: '',
+    selectedLocationsList: [],
   }
 
   componentDidMount() {
@@ -128,11 +128,15 @@ class Jobs extends Component {
   getJobsList = async () => {
     this.setState({jobsApiStatus: apiConstants.inProgress})
     const jwtToken = Cookies.get('jwt_token')
-    const {searchInput, employmentTypeList, salaryRange, location} = this.state
+    const {
+      searchInput,
+      employmentTypeList,
+      salaryRange,
+      selectedLocationsList,
+    } = this.state
     const employmentSearch = employmentTypeList.join()
 
-    const apiUrl = `https://apis.ccbp.in/jobs?employment_type=${employmentSearch}&minimum_package=${salaryRange}&search=${searchInput}&location=${location}`
-    console.log(apiUrl)
+    const apiUrl = `https://apis.ccbp.in/jobs?employment_type=${employmentSearch}&minimum_package=${salaryRange}&search=${searchInput}`
     const options = {
       method: 'GET',
       headers: {
@@ -147,6 +151,7 @@ class Jobs extends Component {
         return
       }
       const data = await response.json()
+      console.log(data)
       const formattedData = data.jobs.map(eachJob => ({
         companyLogoUrl: eachJob.company_logo_url,
         employmentType: eachJob.employment_type,
@@ -157,8 +162,14 @@ class Jobs extends Component {
         rating: eachJob.rating,
         title: eachJob.title,
       }))
+      let filteredJobList = formattedData
+      if (selectedLocationsList.length !== 0) {
+        filteredJobList = formattedData.filter(eachJob =>
+          selectedLocationsList.includes(eachJob.location),
+        )
+      }
       this.setState({
-        jobsList: formattedData,
+        jobsList: filteredJobList,
         jobsApiStatus: apiConstants.success,
       })
     } catch {
@@ -197,13 +208,20 @@ class Jobs extends Component {
   }
 
   onChangeLocationCheckBox = event => {
-    const {value} = event.target
-    this.setState(
-      prevState => ({
-        location: prevState.location === value ? '' : value,
-      }),
-      this.getJobsList,
-    )
+    const {value, checked} = event.target
+
+    this.setState(prevState => {
+      if (checked) {
+        return {
+          selectedLocationsList: [...prevState.selectedLocationsList, value],
+        }
+      }
+      return {
+        selectedLocationsList: prevState.selectedLocationsList.filter(
+          each => each !== value,
+        ),
+      }
+    }, this.getJobsList)
   }
 
   onChangeSalaryRangeRadioButton = event => {
@@ -413,7 +431,7 @@ class Jobs extends Component {
   )
 
   renderLocationComponent = () => {
-    const {location} = this.state
+    const {selectedLocationsList} = this.state
 
     return (
       <>
@@ -423,11 +441,11 @@ class Jobs extends Component {
             <li key={eachLocation.locationId} className="list-item">
               <input
                 type="checkbox"
-                value={eachLocation.locationId}
+                value={eachLocation.label}
                 id={eachLocation.locationId}
                 onChange={this.onChangeLocationCheckBox}
                 className="input-box"
-                checked={location === eachLocation.locationId}
+                checked={selectedLocationsList.includes(eachLocation.label)}
               />
               <label htmlFor={eachLocation.locationId} className="left-label">
                 {eachLocation.label}
