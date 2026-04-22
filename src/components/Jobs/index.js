@@ -35,6 +35,28 @@ const employmentTypesList = [
     employmentTypeId: 'INTERNSHIP',
   },
 ]
+const locationsList = [
+  {
+    label: 'Hyderabad',
+    locationId: 'HYDERABAD',
+  },
+  {
+    label: 'Bangalore',
+    locationId: 'BANGALORE',
+  },
+  {
+    label: 'Chennai',
+    locationId: 'CHENNAI',
+  },
+  {
+    label: 'Delhi',
+    locationId: 'DELHI',
+  },
+  {
+    label: 'Mumbai',
+    locationId: 'MUMBAI',
+  },
+]
 
 const salaryRangesList = [
   {
@@ -64,6 +86,7 @@ class Jobs extends Component {
     searchInput: '',
     employmentTypeList: [],
     salaryRange: '',
+    location: '',
   }
 
   componentDidMount() {
@@ -105,10 +128,11 @@ class Jobs extends Component {
   getJobsList = async () => {
     this.setState({jobsApiStatus: apiConstants.inProgress})
     const jwtToken = Cookies.get('jwt_token')
-    const {searchInput, employmentTypeList, salaryRange} = this.state
+    const {searchInput, employmentTypeList, salaryRange, location} = this.state
     const employmentSearch = employmentTypeList.join()
 
-    const apiUrl = `https://apis.ccbp.in/jobs?employment_type=${employmentSearch}&minimum_package=${salaryRange}&search=${searchInput}`
+    const apiUrl = `https://apis.ccbp.in/jobs?employment_type=${employmentSearch}&minimum_package=${salaryRange}&search=${searchInput}&location=${location}`
+    console.log(apiUrl)
     const options = {
       method: 'GET',
       headers: {
@@ -170,6 +194,16 @@ class Jobs extends Component {
         ),
       }
     }, this.getJobsList)
+  }
+
+  onChangeLocationCheckBox = event => {
+    const {value} = event.target
+    this.setState(
+      prevState => ({
+        location: prevState.location === value ? '' : value,
+      }),
+      this.getJobsList,
+    )
   }
 
   onChangeSalaryRangeRadioButton = event => {
@@ -378,6 +412,33 @@ class Jobs extends Component {
     </>
   )
 
+  renderLocationComponent = () => {
+    const {location} = this.state
+
+    return (
+      <>
+        <h1 className="side-filter-heading">Location</h1>
+        <ul className="list-container">
+          {locationsList.map(eachLocation => (
+            <li key={eachLocation.locationId} className="list-item">
+              <input
+                type="checkbox"
+                value={eachLocation.locationId}
+                id={eachLocation.locationId}
+                onChange={this.onChangeLocationCheckBox}
+                className="input-box"
+                checked={location === eachLocation.locationId}
+              />
+              <label htmlFor={eachLocation.locationId} className="left-label">
+                {eachLocation.label}
+              </label>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+
   render() {
     return (
       <>
@@ -397,6 +458,9 @@ class Jobs extends Component {
             <hr className="border" />
             <div className="salary-range-container">
               {this.renderSalaryRangeComponent()}
+            </div>
+            <div className="salary-range-container">
+              {this.renderLocationComponent()}
             </div>
           </div>
           <div className="right-container">
