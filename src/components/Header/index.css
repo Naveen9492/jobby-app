@@ -1,0 +1,74 @@
+.header-container {
+  height: 15vh;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  background-color: #202020;
+  font-family: 'Roboto';
+}
+.link-item {
+  text-decoration: none;
+}
+.website-logo-image {
+  height: 45px;
+}
+
+.menu-options-small-container {
+  display: none;
+}
+.menu-options-large-container {
+  list-style: none;
+  padding: 0px;
+  display: flex;
+  align-items: center;
+}
+.menu-name {
+  font-size: 18px;
+  font-weight: bold;
+  color: #ffffff;
+  margin-left: 80px;
+}
+.logout-button-text {
+  width: 120px;
+  height: 35px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #4f46e5;
+  outline: none;
+  border: none;
+  cursor: pointer;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: bold;
+  border-radius: 5px;
+  margin-left: 80px;
+}
+
+@media screen and (max-width: 767px) {
+  .menu-options-large-container {
+    display: none;
+  }
+  .menu-options-small-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .logout-button-icon {
+    display: block;
+    width: 50px;
+    height: 50px;
+    background-color: transparent;
+    border: none;
+    outline: none;
+    cursor: pointer;
+  }
+  .menu-icon {
+    height: 50px;
+    width: 50px;
+    color: #ffffff;
+    margin-right: 60px;
+  }
+}
